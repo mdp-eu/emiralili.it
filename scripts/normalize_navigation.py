@@ -54,6 +54,8 @@ def signature(source: str):
 
 def normalize(path: Path):
     source = path.read_text(encoding="utf-8", errors="ignore")
+    if re.search(r'data-personal-layout=["\']1["\']', source):
+        return False
     active = active_label(path, source)
     canonical_nav, canonical_mobile = menu_html(active), mobile_html(active)
     changed = False
