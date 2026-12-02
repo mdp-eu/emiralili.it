@@ -22,7 +22,7 @@
   content:"";position:absolute;inset:12px -12px -12px 12px;border:1px solid #cf765d;z-index:-1;
 }
 .profile-edition .profile-hero-photo img{
-  box-sizing:border-box;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 28%;
+  box-sizing:border-box;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;object-position:center;background:#111519;
   border:1px solid #927366;
 }
 .profile-edition .profile-hero-photo figcaption,.profile-edition .profile-image figcaption{
@@ -68,3 +68,5 @@
 @media(max-width:420px){
   .profile-edition .profile-photo-grid,.profile-edition .profile-photo-grid.three{grid-template-columns:minmax(0,1fr)}
 }
+
+@media(max-width:760px){.profile-edition .profile-hero-photo{width:min(100%,420px)}}
