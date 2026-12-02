@@ -186,7 +186,7 @@
   background:#111519; pointer-events:auto;
 }
 .editorial-home .front-page > .atlas-image img {
-  width:100%; height:100%; aspect-ratio:1/1; object-fit:contain; object-position:center;
+  display:block; width:100%; height:auto; aspect-ratio:auto; object-fit:contain; object-position:center;
 }
 .editorial-home .home-feature {
   width:min(1360px,90vw); margin:clamp(24px,4vw,56px) auto;
@@ -201,7 +201,7 @@
   .editorial-home .front-page > .atlas-image {
     grid-column:1; grid-row:2; width:100%; height:auto; aspect-ratio:1/1;
   }
-  .editorial-home .front-page > .atlas-image img {height:100%;object-fit:contain}
+  .editorial-home .front-page > .atlas-image img {height:auto;aspect-ratio:auto;object-fit:contain}
   .editorial-home .home-feature {width:calc(100% - 32px);margin:24px auto;padding:16px}
 }
 
