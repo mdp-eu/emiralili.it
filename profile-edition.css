@@ -69,4 +69,4 @@
   .profile-edition .profile-photo-grid,.profile-edition .profile-photo-grid.three{grid-template-columns:minmax(0,1fr)}
 }
 
-@media(max-width:760px){.profile-edition .profile-hero-photo{width:min(100%,420px)}}
+@media(max-width:760px){.profile-edition .profile-hero-photo{width:min(100%,420px);grid-row:1}.profile-edition .page-hero-copy{grid-row:2}}
