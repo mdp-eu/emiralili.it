@@ -1,0 +1,14 @@
+.editoria .section-hero .books-hero {
+  max-width: 760px;
+}
+.editoria .books-hero-art {
+  margin: clamp(14px, 3vw, 25px) 0 0;
+}
+.editoria .books-hero-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  box-shadow: 0 8px 26px #331e261c;
+}
