@@ -1,0 +1,86 @@
+.mast.mast-sections {
+  position: relative;
+  z-index: 4;
+}
+.mast-sections .mast-inner {
+  display: flex;
+  min-height: 66px;
+  padding: 8px 0;
+  gap: 12px;
+}
+.section-menu {
+  position: relative;
+}
+.section-menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid #ffffff36;
+  border-radius: 999px;
+  background: #ffffff0a;
+  color: #fffaf0;
+  font: 700 .875rem/1.2 system-ui, sans-serif;
+  list-style: none;
+  cursor: pointer;
+}
+.section-menu-toggle::-webkit-details-marker { display: none; }
+.section-menu-toggle svg { width: 18px; height: 18px; flex: none; }
+.section-menu-toggle .menu-chevron { width: 13px; height: 13px; }
+.section-menu[open] .menu-chevron { transform: rotate(180deg); }
+.section-menu-toggle:hover,
+.section-menu[open] .section-menu-toggle { background: #34383c; border-color: #ffffff70; }
+.section-menu-toggle:focus-visible,
+.section-menu .nav-link:focus-visible { outline: 2px solid #fffaf0; outline-offset: 2px; }
+.section-menu-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + 10px);
+  width: min(292px, calc(100vw - 36px));
+  max-height: calc(100vh - 82px);
+  max-height: calc(100dvh - 82px);
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid #ffffff36;
+  border-radius: 17px;
+  background: #1c1f22;
+  box-shadow: 0 14px 40px #0006;
+}
+.mast-sections .section-menu-panel ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+.section-menu .nav-link {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  gap: 11px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: .9rem;
+  white-space: normal;
+}
+.section-menu .nav-link::before { width: 8px; height: 8px; }
+.section-menu .nav-link:hover,
+.section-menu .nav-link[aria-current="page"] {
+  background: #ffffff12;
+  text-decoration: none;
+  box-shadow: none;
+}
+.section-menu .nav-link[aria-current="page"]::after {
+  content: "";
+  margin-inline-start: auto;
+  width: 5px;
+  height: 10px;
+  flex: none;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+@media (max-width: 700px) {
+  .mast-sections .mast-inner { min-height: 59px; padding: 6px 0; }
+}
