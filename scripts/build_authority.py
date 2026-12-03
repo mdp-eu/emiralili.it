@@ -2,6 +2,7 @@
 from pathlib import Path
 from datetime import date
 import re, json, html
+from urllib.parse import urlparse, unquote, quote
 
 ROOT = Path(__file__).resolve().parents[1]
 TODAY = date.today().isoformat()
@@ -172,6 +173,46 @@ def pillar_page(key, articles):
 <section class="authority-related"><p class="section-tag">Dossier collegati</p><h2>{len(ordered)} analisi nel percorso</h2><div class="geo-grid authority-grid">{cards}</div></section>{AUTHOR_BOX}</main>
 <footer><p>© 2026 Emir Alili</p><a href="/analisi.html">Tutte le analisi ↑</a></footer><script src="/menu.js?v=2"></script></body></html>'''
 
+ARCHIVE_COVER_OVERRIDES = {
+    "elezioni-israele-2026-eisenkot-netanyahu-governo.html": "/assets/personale-v1/israele.webp",
+    "primarie-likud-netanyahu-elezioni-israele-2026.html": "/assets/social/likud-primarie-instagram.jpg",
+}
+ARCHIVE_COVER_DEFAULT = "/assets/img/home-atlante-720.jpg"
+
+def fill_archive_covers(markup):
+    """Keep the original archive metadata and add a local cover to every card."""
+    archive = re.search(r'<section class="archive-list" id="archive-results">(.*?)</section>', markup, re.S)
+    if not archive:
+        return markup
+    card = re.compile(r'<a class="archive-entry[^"]*"[^>]*\bhref="([^"]+)"[^>]*>.*?</a>', re.S)
+    def local_asset(value):
+        u = urlparse(html.unescape(value))
+        if u.netloc not in {"", "emiralili.it", "www.emiralili.it"}:
+            return ""
+        p = unquote(u.path).lstrip("/")
+        if not p.startswith("assets/") or ".." in p.split("/") or not (ROOT / p).is_file():
+            return ""
+        return "/" + quote(p, safe="/")
+    def update(match):
+        page = urlparse(match[1]).path.lstrip("/")
+        snippet = re.sub(r'class="archive-entry[^"]*"', 'class="archive-entry has-cover"', match[0], count=1)
+        old_cover = re.search(r'<figure class="entry-cover[^"]*".*?</figure>', snippet, re.S)
+        existing = extract(r'<img\b[^>]*\bsrc="([^"]+)"', old_cover[0]) if old_cover else ""
+        cover = (local_asset(existing) if existing != ARCHIVE_COVER_DEFAULT else "") or local_asset(ARCHIVE_COVER_OVERRIDES.get(page, ""))
+        if not cover and page.endswith(".html") and "/" not in page and (ROOT / page).is_file():
+            dossier = (ROOT / page).read_text(encoding="utf-8").split("</head>", 1)[0]
+            tag = re.search(r'<meta\b[^>]*\bproperty="og:image"[^>]*>', dossier, re.I)
+            cover = local_asset(extract(r'\bcontent="([^"]+)"', tag[0])) if tag else ""
+        cover = cover or ARCHIVE_COVER_DEFAULT
+        cls = "entry-cover entry-cover-generic" if cover == ARCHIVE_COVER_DEFAULT else "entry-cover"
+        figure = f'<figure class="{cls}"><img src="{html.escape(cover, quote=True)}" alt="" loading="lazy" decoding="async" width="320" height="220"></figure>'
+        if old_cover:
+            return snippet[:old_cover.start()] + figure + snippet[old_cover.end():]
+        start = snippet.index(">") + 1
+        return snippet[:start] + figure + snippet[start:]
+    result = card.sub(update, archive[1])
+    return markup[:archive.start(1)] + result + markup[archive.end(1):]
+
 def update_analisi():
     p=ROOT/"analisi.html"
     if not p.exists(): return
@@ -185,7 +226,7 @@ def update_analisi():
         s=s.replace('</head>','<link rel="stylesheet" href="/authority.css?v=1"></head>',1)
     if 'src="/menu.js' not in s and 'src="menu.js' not in s:
         s=s.replace('</body>','<script src="/menu.js?v=2"></script></body>',1)
-    p.write_text(s,encoding="utf-8")
+    p.write_text(fill_archive_covers(s),encoding="utf-8")
 
 def update_sitemap():
     p=ROOT/"sitemap.xml"
