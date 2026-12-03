@@ -14,7 +14,7 @@
  };
  const schedule=()=>{
   clearTimeout(timer);
-  if(!stopped&&!busy&&!hover&&!document.hidden)timer=setTimeout(()=>move(1),7000);
+  if(!stopped&&!busy&&!hover&&!document.hidden)timer=setTimeout(()=>move(1),3000);
  };
  const move=async dir=>{
   if(busy)return;
