@@ -1,0 +1,95 @@
+/* Chi sono: album, indice interno e collegamenti. */
+.bio-then-now {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(8px, 1.8vw, 14px);
+}
+.bio-then-now figure {
+  min-width: 0;
+  background: #fffaf1;
+  border: 1px solid #d5c1aa;
+  padding: clamp(4px, .7vw, 8px);
+}
+.bio-then-now img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.bio-then-now figure:last-child img { object-position: 86% center; }
+.bio-then-now figcaption {
+  padding: 8px 2px 3px;
+  color: #59402d;
+  font: 700 clamp(.85rem, 2.8vw, 1rem)/1.2 Georgia, serif;
+  text-align: center;
+}
+.profilo-integrale .profile-shortcuts { gap: 7px; }
+.profilo-integrale .profile-shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 11px;
+  border: 1px solid #d5c6b5;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--accent);
+  font-size: .83rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.profile-shortcuts svg { width: 16px; height: 16px; flex: none; }
+.profilo-integrale .profile-shortcuts a:hover { background: var(--tint); border-color: var(--accent); }
+.profilo-integrale .profile-areas.profile-link-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.profilo-integrale .profile-link-grid > .profile-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 107px;
+  padding: clamp(11px, 3vw, 16px);
+  border: 1px solid #ded2c3;
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--text);
+  text-decoration: none;
+}
+.profilo-integrale .profile-link-grid > .profile-tile:hover { border-color: var(--accent); }
+.profilo-integrale .profile-tile:hover .profile-tile-title { text-decoration: underline; }
+.profilo-integrale .profile-tile .profile-tile-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  color: var(--tile-color, #76533a);
+  background: var(--tile-bg, #efe2d3);
+}
+.profile-tile-icon svg,.profile-tile-icon img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.profile-tile.tile-brand .profile-tile-icon { width: 66px; background: #fff; }
+.profile-tile.tile-brand .profile-tile-icon img { width: 62px; height: 33px; object-fit: contain; }
+.profile-tile.tile-mdp .profile-tile-icon { justify-items: start; width: 61px; }
+.profile-tile.tile-mdp .profile-tile-icon img { width: 55px; height: 34px; }
+.profile-tile-arrow { position: absolute; right: 12px; top: 12px; width: 15px; height: 15px; color: var(--accent); }
+.profile-tile-title { font: 700 clamp(.9rem, 3.6vw, 1.06rem)/1.2 system-ui, sans-serif; overflow-wrap: anywhere; }
+.profile-tile-text { font-size: .78rem; line-height: 1.35; color: var(--muted); }
+.tile-geo,.tile-linkedin,.tile-facebook,.tile-telegram { --tile-color:#275578; --tile-bg:#e1edf5; }
+.tile-books,.tile-instagram { --tile-color:#78405d; --tile-bg:#f3e5ee; }
+.tile-people { --tile-color:#345d56; --tile-bg:#e0ede7; }
+.tile-youtube { --tile-bg:#f8e6e1; }
+.tile-tiktok { --tile-bg:#edeaed; }
+.profilo-integrale .channels > .profile-tile { min-height: 88px; }
+.profile-public-links > .wiki-symbol { margin: 0 0 6px; }
+@media (min-width: 760px) {
+  .profilo-integrale .profile-areas.activities { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .profilo-integrale .profile-areas.channels { grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
