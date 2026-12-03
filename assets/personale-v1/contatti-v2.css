@@ -1,0 +1,44 @@
+.contacts-v2{--cv-text:#211c19;--cv-bg:#f5efe5;--cv-line:#d8cbb8;--cv-ink:#5f4832;background:var(--cv-bg);color:var(--cv-text)}
+.cv-hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(34px,6.5vw,68px) 0;background:#eae0cb;border-bottom:1px solid #d5c6ad}
+.cv-hero::before,.cv-hero::after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid #c0a986;border-radius:50%;width:clamp(180px,41vw,500px);aspect-ratio:1;right:-6%;top:-82%;opacity:.55}
+.cv-hero::after{transform:translate(20px,21px);opacity:.43}
+.cv-kicker{display:flex;align-items:center;gap:.55rem;color:#664b34;text-transform:uppercase;letter-spacing:.13em;font-weight:800;font-size:.7rem;line-height:1.55}
+.cv-kicker span{width:3px;height:3px;border-radius:50%;background:#745e43}
+.cv-hero h1{font:400 clamp(58px,9vw,100px)/1 Georgia,serif;letter-spacing:-.075em;margin:.45rem 0 0}
+.cv-hero h1 span{color:#8e6742}
+.cv-layout{max-width:980px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:25px 0 38px}
+.cv-layout section{background:#fffcf6;border:1px solid var(--cv-line);border-radius:16px;padding:clamp(15px,3vw,25px);min-width:0}
+.cv-layout h2{color:var(--cv-text);font:400 clamp(25px,3vw,34px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:0 0 13px}
+.cv-direct{grid-row:span 2}
+.cv-wa{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 15px;min-height:53px;background:#215b44;border-radius:10px;color:#fff;text-decoration:none}
+.cv-wa img,.cv-channel img{display:block;width:auto}
+.cv-wa img{width:24px;height:24px}
+.cv-wa:hover{background:#184b36}
+.cv-wa strong{line-height:1.23}
+.cv-wa span{font-size:1.05rem}
+.cv-recapiti{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cv-recapiti a{display:flex;flex-direction:column;justify-content:center;min-height:66px;min-width:0;padding:8px 10px;background:#f6efe3;border:1px solid #e8dccb;border-radius:9px;text-decoration:none}
+.cv-recapiti a:hover{background:#efe3d1}
+.cv-channel{display:flex;align-items:center;gap:7px;color:var(--cv-ink);font-size:.77rem;line-height:1.2}
+.cv-channel img{width:14px;height:14px;filter:brightness(.34)}
+.cv-recapiti strong{font-size:clamp(.76rem,2.4vw,.98rem);margin-top:5px;line-height:1.2;overflow-wrap:anywhere}
+.cv-social-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:380px}
+.cv-social-grid a.contact-icon{width:100%;min-width:0;min-height:44px;max-width:56px;display:grid;place-items:center;aspect-ratio:1;border-radius:10px;padding:0}
+.cv-social-grid .contact-icon img{width:22px;height:22px}
+.cv-social-grid a.contact-icon:hover{filter:brightness(.86)}
+.cv-sites-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cv-sites-grid a{position:relative;min-width:0;min-height:86px;padding:9px 5px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#fff;border:1px solid #ded2c1;border-radius:10px;text-decoration:none}
+.cv-sites-grid a:hover{border-color:#866244;background:#fdf8ef}
+.cv-sites-grid img{width:min(86%,110px);height:46px;object-fit:contain}
+.cv-sites-grid strong{font-size:clamp(.66rem,2.35vw,.83rem);line-height:1.2;margin-top:4px}
+.cv-sites-grid span{position:absolute;top:3px;right:5px;font-size:.65rem;color:#694c34}
+@media(max-width:700px){.cv-layout{grid-template-columns:1fr;gap:12px;padding:16px 0 25px}.cv-direct{grid-row:auto}}
+@media(max-width:365px){.cv-social-grid{grid-template-columns:repeat(3,1fr);max-width:210px}.cv-hero h1{font-size:49px}.cv-recapiti a{padding-inline:7px}}
+.contatti.site-edition .footer .text-link{color:#e8caae}
+.cv-wa img{filter:brightness(0) invert(1)}
+.cv-wa .cv-arrow{width:16px;height:16px}
+.cv-social-grid .contact-glyph{width:min(100%,44px);height:auto;aspect-ratio:1}
+.cv-sites-grid .cv-arrow{position:absolute;top:6px;right:6px;width:10px;height:10px;color:#694c34}
+.cv-sites-grid .cv-mdp-logo{position:relative;display:grid;place-items:center;overflow:hidden;width:min(95%,100px);height:46px;inset:auto}
+.cv-sites-grid .cv-mdp-logo img{position:absolute;width:100%;height:auto;max-width:none;object-fit:contain}
+@media(min-width:701px){.cv-direct{display:grid;align-content:center}}
