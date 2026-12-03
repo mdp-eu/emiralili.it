@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
-from datetime import date
+from datetime import date, datetime, timezone
 import re, json, html
 from urllib.parse import urlparse, unquote, quote
 
@@ -228,6 +228,54 @@ def update_analisi():
         s=s.replace('</body>','<script src="/menu.js?v=2"></script></body>',1)
     p.write_text(fill_archive_covers(s),encoding="utf-8")
 
+def fill_home_vetrina(markup, archive):
+    """Refresh the five homepage slots from the published archive."""
+    track = re.search(r'<div class="vetrina-track">(.*?</article>)</div>', markup, re.S)
+    if not track:
+        return markup
+    template = re.search(r'<article class="vetrina-slide.*?</article>', track[1], re.S)
+    if not template:
+        return markup
+    candidates = []
+    seen = set()
+    for entry in re.finditer(r'<a class="archive-entry[^"]*"[^>]*\bhref="([^"]+)"[^>]*>(.*?)</a>', archive, re.S):
+        route = entry[1].lstrip("/")
+        stamp = re.search(r'<time datetime="([^"]+)">([^<]+)</time>', entry[2])
+        title = extract(r'<h2>(.*?)</h2>', entry[2])
+        image = extract(r'<img\b[^>]*\bsrc="([^"]+)"', entry[2]) or ARCHIVE_COVER_DEFAULT
+        if not re.fullmatch(r"[a-z0-9-]+\.html", route) or route in seen or not (ROOT / route).is_file() or not (stamp and title):
+            continue
+        try:
+            when = datetime.fromisoformat(stamp[1])
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        seen.add(route)
+        if not image.startswith("/assets/") or not (ROOT / unquote(image).lstrip("/")).is_file():
+            image = ARCHIVE_COVER_DEFAULT
+        candidates.append((when, route, stamp[1], html.unescape(stamp[2].split(" · ")[0]), title, image))
+    if len(candidates) < 5:
+        return markup
+    slides = []
+    for i, (_, route, iso, date_label, title, image) in enumerate(sorted(candidates, reverse=True)[:5]):
+        opening = '<article class="vetrina-slide is-visible">' if i == 0 else '<article class="vetrina-slide" inert aria-hidden="true">'
+        slide = re.sub(r'<article[^>]*>', opening, template[0], count=1)
+        slide = re.sub(r'(<a class="vetrina-card" href=")[^"]+', lambda m:m[1]+"/"+route, slide, count=1)
+        slide = re.sub(r'<time class="vetrina-meta".*?</time>', lambda _:f'<time class="vetrina-meta" datetime="{html.escape(iso)}">{html.escape(date_label)}</time>', slide, count=1, flags=re.S)
+        slide = re.sub(r'<h2>.*?</h2>', lambda _:f'<h2>{html.escape(title)}</h2>', slide, count=1, flags=re.S)
+        slide = re.sub(r'(<img src=")[^"]+', lambda m:m[1]+html.escape(image,quote=True), slide, count=1)
+        slides.append(slide)
+    return markup[:track.start(1)] + "".join(slides) + markup[track.end(1):]
+
+def update_home_vetrina():
+    home, archive = ROOT / "index.html", ROOT / "analisi.html"
+    if home.is_file() and archive.is_file():
+        source = home.read_text(encoding="utf-8")
+        updated = fill_home_vetrina(source, archive.read_text(encoding="utf-8"))
+        if source != updated:
+            home.write_text(updated, encoding="utf-8")
+
 def update_sitemap():
     p=ROOT/"sitemap.xml"
     if not p.exists(): return
@@ -248,7 +296,7 @@ def main():
     for a in articles: enhance_article(a)
     for key,cfg in TOPICS.items():
         (ROOT/cfg["file"]).write_text(pillar_page(key,[a for a in articles if key in a["topics"]]),encoding="utf-8")
-    update_analisi(); update_sitemap()
+    update_analisi(); update_home_vetrina(); update_sitemap()
     print(f"Enhanced {len(articles)} dossier pages")
     for key,cfg in TOPICS.items(): print(cfg["name"],sum(key in a["topics"] for a in articles))
 

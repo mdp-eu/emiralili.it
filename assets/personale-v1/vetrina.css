@@ -1,0 +1,30 @@
+.home-vetrina{background:radial-gradient(ellipse at 86% 28%,#343034,#171a1d 67%);color:#fff7ea;padding:clamp(22px,4vw,47px) 0}
+.vetrina-top,.vetrina-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vetrina-top{border-bottom:1px solid #fff3;padding-bottom:8px;margin-bottom:14px}
+.vetrina-top h1{font:800 .81rem/1.1 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#f5be9a}
+.vetrina-top a{color:#f3decf;font-size:.81rem;font-weight:700;white-space:nowrap}
+.vetrina-window{position:relative;overflow:hidden;touch-action:pan-y}
+.vetrina-track{display:grid}
+.vetrina-slide{grid-area:1/1;min-width:0;visibility:hidden;pointer-events:none}
+.vetrina-slide.is-visible{visibility:visible;pointer-events:auto}
+.vetrina-slide.is-exiting{visibility:visible}
+.vetrina-card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.63fr);align-items:center;gap:clamp(14px,5vw,56px);height:100%;color:inherit;text-decoration:none}
+.vetrina-card:hover .vetrina-read,.vetrina-card:focus .vetrina-read{text-decoration:underline}
+.vetrina-card:focus-visible{outline-offset:-3px}
+.vetrina-meta{display:block;color:#ffcaab;font-size:.8rem}
+.vetrina-card h2{font:400 clamp(27px,4.35vw,62px)/1.02 Georgia,serif;letter-spacing:-.043em;margin:.36rem 0 .65rem;overflow-wrap:anywhere}
+.vetrina-read{display:inline-flex;align-items:center;gap:.45rem;color:#ffe0cc;font-weight:800;font-size:.9rem}
+.vetrina-cover{background:#12171c;margin:0 auto;border:1px solid #a68b7c;padding:3px;width:min(100%,200px);aspect-ratio:4/5}
+.vetrina-cover img{width:100%;height:100%;object-fit:contain}
+.vetrina-nav{justify-content:flex-end;margin-top:12px;border-top:1px solid #fff3;padding-top:8px}
+.vetrina-nav button{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;color:#fff4e8;border:1px solid #fff5;border-radius:100%;background:#27292b;cursor:pointer}
+.vetrina-nav button:hover{background:#494142}
+.vetrina-nav button svg,.vetrina-read svg{width:18px;height:18px}
+.vetrina-counter{margin-right:auto;min-width:5ch;font:700 .83rem/1 Arial,sans-serif;color:#f9ddc9;font-variant-numeric:tabular-nums}
+.vetrina-nav[hidden]{display:none}
+.home-portals .profilo{--accent:#75512f;--tint:#eee2d1;--lite:#eebc98}
+@media(max-width:640px){
+ .vetrina-card{grid-template-columns:minmax(0,1.45fr) minmax(75px,.66fr);gap:10px}
+ .vetrina-card h2{font-size:clamp(23px,6.6vw,36px);margin-bottom:.55rem}
+ .vetrina-meta{font-size:.77rem}
+}
