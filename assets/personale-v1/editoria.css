@@ -12,3 +12,13 @@
   object-fit: contain;
   box-shadow: 0 8px 26px #331e261c;
 }
+.editoria .books .book-purchase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: auto;
+}
+.editoria .books .book-purchase .button {
+  margin: 0;
+}
