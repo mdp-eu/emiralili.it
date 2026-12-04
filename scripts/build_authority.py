@@ -75,23 +75,46 @@ def extract(pattern, s, flags=re.I|re.S):
     m = re.search(pattern, s, flags)
     return html.unescape(m.group(1).strip()) if m else ""
 
-def article_meta(path):
+ARTICLE_TYPES = {"Article", "NewsArticle", "ScholarlyArticle", "BlogPosting", "AnalysisNewsArticle"}
+
+def archive_article(s):
+    for match in re.finditer(r'<script[^>]+type="application/ld\+json"[^>]*>(.*?)</script>', s, re.I | re.S):
+        try:
+            data = json.loads(match[1])
+        except (ValueError, TypeError):
+            continue
+        nodes = [data] + data.get("@graph", []) if isinstance(data, dict) else data if isinstance(data, list) else []
+        for node in nodes:
+            if not isinstance(node, dict):
+                continue
+            kind = node.get("@type", "")
+            if ARTICLE_TYPES.intersection(kind if isinstance(kind, list) else [kind]):
+                return node
+    return {}
+
+
+def article_meta(path, archived=False):
     s = path.read_text(encoding="utf-8")
-    if 'class="report-body"' not in s or 'class="report"' not in s:
+    legacy = 'class="report-body"' in s and 'class="report"' in s
+    data = archive_article(s) if archived or legacy else {}
+    if not legacy and not (archived and data):
         return None
     title = extract(r'<h1[^>]*>(.*?)</h1>', s)
+    title = re.sub(r"<[^>]+>", " ", title).strip() or data.get("headline", "")
     kicker = extract(r'<p class="kicker"[^>]*>(.*?)</p>', s)
     desc = extract(r'<meta name="description" content="([^"]*)"', s)
     canonical = extract(r'<link rel="canonical" href="([^"]+)"', s) or f"https://emiralili.it/{path.name}"
     image = extract(r'<meta property="og:image" content="([^"]+)"', s)
     published = extract(r'<meta property="article:published_time" content="([^"]+)"', s)
     modified = extract(r'<meta property="article:modified_time" content="([^"]+)"', s)
+    published = published or data.get("datePublished", "") or ""
+    modified = modified or data.get("dateModified", "") or ""
     combined = " ".join([path.stem, title, kicker, desc]).lower()
     topic_keys=[]
     for key,cfg in TOPICS.items():
         if any(term in combined for term in cfg["terms"]):
             topic_keys.append(key)
-    return {"path": path, "html": s, "title": title, "kicker": kicker, "desc": desc, "canonical": canonical, "image": image, "published": published, "modified": modified, "topics": topic_keys}
+    return {"path": path, "html": s, "title": title, "kicker": kicker, "desc": desc, "canonical": canonical, "image": image, "published": published, "modified": modified, "topics": topic_keys, "legacy": legacy}
 
 def topic_box(keys):
     if not keys:
@@ -228,17 +251,13 @@ def update_analisi():
         s=s.replace('</body>','<script src="/menu.js?v=2"></script></body>',1)
     p.write_text(fill_archive_covers(s),encoding="utf-8")
 
-def fill_home_vetrina(markup, archive):
-    """Refresh the five homepage slots from the published archive."""
-    track = re.search(r'<div class="vetrina-track">(.*?</article>)</div>', markup, re.S)
-    if not track:
-        return markup
-    template = re.search(r'<article class="vetrina-slide.*?</article>', track[1], re.S)
-    if not template:
-        return markup
+ARCHIVE_ENTRIES = re.compile(r'<a class="archive-entry[^"]*"[^>]*\bhref="([^"]+)"[^>]*>(.*?)</a>', re.S)
+
+
+def archive_candidates(archive):
     candidates = []
     seen = set()
-    for entry in re.finditer(r'<a class="archive-entry[^"]*"[^>]*\bhref="([^"]+)"[^>]*>(.*?)</a>', archive, re.S):
+    for entry in ARCHIVE_ENTRIES.finditer(archive):
         route = entry[1].lstrip("/")
         stamp = re.search(r'<time datetime="([^"]+)">([^<]+)</time>', entry[2])
         title = extract(r'<h2>(.*?)</h2>', entry[2])
@@ -255,10 +274,22 @@ def fill_home_vetrina(markup, archive):
         if not image.startswith("/assets/") or not (ROOT / unquote(image).lstrip("/")).is_file():
             image = ARCHIVE_COVER_DEFAULT
         candidates.append((when, route, stamp[1], html.unescape(stamp[2].split(" · ")[0]), title, image))
+    return sorted(candidates, reverse=True)
+
+
+def fill_home_vetrina(markup, archive):
+    """Refresh the five homepage slots from the published archive."""
+    track = re.search(r'<div class="vetrina-track">(.*?</article>)</div>', markup, re.S)
+    if not track:
+        return markup
+    template = re.search(r'<article class="vetrina-slide.*?</article>', track[1], re.S)
+    if not template:
+        return markup
+    candidates = archive_candidates(archive)
     if len(candidates) < 5:
         return markup
     slides = []
-    for i, (_, route, iso, date_label, title, image) in enumerate(sorted(candidates, reverse=True)[:5]):
+    for i, (_, route, iso, date_label, title, image) in enumerate(candidates[:5]):
         opening = '<article class="vetrina-slide is-visible">' if i == 0 else '<article class="vetrina-slide" inert aria-hidden="true">'
         slide = re.sub(r'<article[^>]*>', opening, template[0], count=1)
         slide = re.sub(r'(<a class="vetrina-card" href=")[^"]+', lambda m:m[1]+"/"+route, slide, count=1)
@@ -276,6 +307,29 @@ def update_home_vetrina():
         if source != updated:
             home.write_text(updated, encoding="utf-8")
 
+def update_geo_latest():
+    """Publish real links to the three newest dossiers even without JavaScript."""
+    geo, archive = ROOT / "geopolitica.html", ROOT / "analisi.html"
+    if not (geo.is_file() and archive.is_file()):
+        return
+    candidates = archive_candidates(archive.read_text(encoding="utf-8"))
+    if len(candidates) < 3:
+        return
+    markup = geo.read_text(encoding="utf-8")
+    shelf = re.search(r'<div class="geo-cards" id="geo-latest-cards">(.*?</article>)\s*</div>', markup, re.S)
+    if not shelf:
+        return
+    months = "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()
+    cards = []
+    for _, route, iso, _, title, image in candidates[:3]:
+        day = date.fromisoformat(iso[:10])
+        label = f"{day.day} {months[day.month - 1]} {day.year}"
+        cards.append(f'<article class="geo-card"><a href="/{route}"><img src="{html.escape(image,quote=True)}" alt="" width="360" height="210" loading="lazy" decoding="async"><div><time datetime="{html.escape(iso,quote=True)}">{label}</time><h3>{html.escape(title)}</h3><span class="geo-card-link" aria-hidden="true">Leggi il dossier →</span></div></a></article>')
+    updated = markup[:shelf.start(1)] + "\n  " + "\n  ".join(cards) + markup[shelf.end(1):]
+    if updated != markup:
+        geo.write_text(updated, encoding="utf-8")
+
+
 def update_sitemap():
     p=ROOT/"sitemap.xml"
     if not p.exists(): return
@@ -289,15 +343,20 @@ def update_sitemap():
 
 def main():
     articles=[]
+    archive_path = ROOT / "analisi.html"
+    archive = archive_path.read_text(encoding="utf-8") if archive_path.is_file() else ""
+    archived_routes = {entry[1].lstrip("/") for entry in ARCHIVE_ENTRIES.finditer(archive)}
     for p in ROOT.glob("*.html"):
         if p.name in EXCLUDE: continue
-        item=article_meta(p)
+        item=article_meta(p, p.name in archived_routes)
         if item: articles.append(item)
-    for a in articles: enhance_article(a)
+    for a in articles:
+        if a["legacy"]:
+            enhance_article(a)
     for key,cfg in TOPICS.items():
         (ROOT/cfg["file"]).write_text(pillar_page(key,[a for a in articles if key in a["topics"]]),encoding="utf-8")
-    update_analisi(); update_home_vetrina(); update_sitemap()
-    print(f"Enhanced {len(articles)} dossier pages")
+    update_analisi(); update_home_vetrina(); update_geo_latest(); update_sitemap()
+    print(f"Catalogued {len(articles)} dossier pages; preserved custom layouts")
     for key,cfg in TOPICS.items(): print(cfg["name"],sum(key in a["topics"] for a in articles))
 
 if __name__=="__main__": main()
