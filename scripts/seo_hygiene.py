@@ -126,8 +126,67 @@ def apply_editorial_theme():
         path.write_bytes(result.encode("utf-8"))
 
 
+# Keep the photo layout clean without hiding credits or archival/illustration context.
+FIGURE = re.compile(r"<figure\b[^>]*>.*?</figure\s*>", re.I | re.S)
+CAPTION = re.compile(r"<figcaption\b[^>]*>(.*?)</figcaption\s*>", re.I | re.S)
+CONTEXT = re.compile(
+    r"(?:<a\b|©|\b(?:fonte|foto|autore)\s*:|"
+    r"\b(?:illustraz\w*|elaboraz\w*|montaggio|ricostruzion\w*|simbolic\w*|generat\w*|"
+    r"licenz\w*|attribuzion\w*|copyright|immagine d[’']archivio|copertina|intelligenza artificiale|Wikimedia|"
+    r"non (?:è|documenta|rappresenta|raffigura|riproduce))\b)", re.I)
+PERSONAL_CONTEXT = {"politica.html", "sociale.html"}
+HISTORICAL_PHOTOS = {"macedonia-nato.html", "macedonia-ue.html", "icj-palestina.html"}
+
+
+def photo_layout(source, filename):
+    # Only public content pages, and only still images. Video provenance stays attached.
+    main_end = re.search(r"</main\s*>", source, re.I)
+    if not main_end:
+        return source
+    notes = []
+
+    def photo(match):
+        fragment = match[0]
+        if not re.search(r"<img\b", fragment, re.I) or re.search(r"<(?:video|audio)\b", fragment, re.I):
+            return fragment
+
+        def caption(node):
+            value = node[1].strip()
+            if value and (CONTEXT.search(value) or filename in HISTORICAL_PHOTOS):
+                if filename not in PERSONAL_CONTEXT or re.search(r"<a\b|©|licenza", value, re.I):
+                    notes.append(value)
+            return ""
+
+        return CAPTION.sub(caption, fragment)
+
+    start = re.search(r"<main\b[^>]*>", source, re.I)
+    if not start or start.end() > main_end.start():
+        return source
+    body = FIGURE.sub(photo, source[start.end():main_end.start()])
+    if notes:
+        heading = "Crediti fotografici" if filename in PERSONAL_CONTEXT else "Crediti e note sulle immagini"
+        credits = "".join(f"<p>{line}</p>" for line in dict.fromkeys(notes))
+        body += (f'\n<section class="site-photo-notes" aria-label="{heading}">'
+                 f'<h2>{heading}</h2>{credits}</section>\n')
+    return source[:start.end()] + body + source[main_end.start():]
+
+
+def move_photo_captions():
+    changed = []
+    for path in sorted(ROOT.glob("*.html")):
+        source = path.read_bytes().decode("utf-8")
+        if "<figcaption" not in source.lower():
+            continue
+        result = photo_layout(source, path.name)
+        if result != source:
+            path.write_bytes(result.encode("utf-8"))
+            changed.append(path.name)
+    print(f"Photo layout: updated {len(changed)} public pages")
+
+
 def main():
     apply_editorial_theme()
+    move_photo_captions()
     changed=[]
     for filename,directive in NOINDEX.items():
         if set_noindex(filename,directive): changed.append(filename)
