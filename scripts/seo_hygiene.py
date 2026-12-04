@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import re
-from html import escape
+import re, json
+from html import escape, unescape
 
 ROOT = Path(__file__).resolve().parents[1]
 TODAY = "2026-09-20"
@@ -73,6 +73,8 @@ def rebuild_sitemap():
         if path.name in EXCLUDE_FROM_SITEMAP:
             continue
         source = path.read_text(encoding="utf-8", errors="ignore")
+        if re.search(r'<meta[^>]+http-equiv=["\']refresh["\']', source, re.I):
+            continue
         if re.search(r'<meta\s+name=["\']robots["\'][^>]*content=["\'][^"\']*noindex', source, re.I):
             continue
         url = canonical_for(path, source)
@@ -184,9 +186,187 @@ def move_photo_captions():
     print(f"Photo layout: updated {len(changed)} public pages")
 
 
+# Keep search-engine data in sync without changing article layouts or bylines.
+SITE = "https://emiralili.it/"
+PERSON = SITE + "#person"
+ARTICLE_TYPES = {"Article", "NewsArticle", "AnalysisNewsArticle", "BlogPosting", "ScholarlyArticle"}
+LD_BLOCK = re.compile(r'<script\b[^>]*\btype=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.I | re.S)
+ARCHIVE_LINK = re.compile(r'<a class="archive-entry[^"]*"[^>]*\bhref="/*([a-z0-9-]+\.html)"', re.I)
+BOOKS = [
+    ("radici-forti", "Radici forti, orizzonti lontani", "radici.webp", "https://www.amazon.it/dp/B0F79KGK48"),
+    ("sette-dieci", "7/10: L’inizio della fine del Truman Show", "sette.webp", "https://www.amazon.it/dp/B0GSS6Q7NQ"),
+    ("quando-le-macchine-penseranno", "Quando le macchine penseranno", "macchine.webp", "https://www.amazon.it/dp/B0HSCDF78X"),
+    ("islam-e-occidente", "Islam e Occidente", "occidente.webp", "https://www.amazon.it/dp/B0HSMB6DH5"),
+]
+RELATED_PATHS = (
+    ("elezioni-israele-2026-eisenkot-netanyahu-governo.html", "voto-arabo-israele-elezioni-2026.html", "primarie-likud-netanyahu-elezioni-israele-2026.html"),
+    ("stretto-hormuz-crisi-usa-iran.html", "iran-hormuz-leva-negoziale-permanente.html", "hormuz-carburanti-bollette-italia.html"),
+    ("macedonia-ue.html", "macedonia-nato.html", "macedonia-eximbank-ungheria-prestito-inchiesta.html"),
+)
+
+
+def seo_json(document):
+    return json.dumps(document, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def seo_nodes(document):
+    if isinstance(document, list):
+        return [v for v in document if isinstance(v, dict)]
+    if isinstance(document, dict):
+        return [document] + [v for v in document.get("@graph", []) if isinstance(v, dict)]
+    return []
+
+
+def seo_type(node, types):
+    value = node.get("@type", "")
+    return bool(types.intersection(value if isinstance(value, list) else [value]))
+
+
+def breadcrumb(url, title, *, dossier=False):
+    trail = [("Home", SITE)]
+    if dossier:
+        trail.append(("Dossier geopolitici", SITE + "analisi.html"))
+    trail.append((title, url))
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "@id": url+"#breadcrumb",
+            "itemListElement": [{"@type": "ListItem", "position": i, "name": label, "item": address}
+                                for i, (label, address) in enumerate(trail, 1)]}
+
+
+def marked_schema(source, key, value):
+    begin, end = f"<!-- SEO-{key}:START -->", f"<!-- SEO-{key}:END -->"
+    block = begin + '<script type="application/ld+json">' + seo_json(value) + '</script>' + end
+    return marked_block(source, begin, end, block)
+
+
+def marked_block(source, begin, end, block):
+    old = re.compile(re.escape(begin)+r".*?"+re.escape(end), re.S)
+    if old.search(source):
+        return old.sub(lambda _: block, source, count=1)
+    return re.sub(r'</head\s*>', lambda m:block+m[0], source, count=1, flags=re.I)
+
+
+def plain_headline(source):
+    m = re.search(r'<h1\b[^>]*>(.*?)</h1>', source, re.I | re.S)
+    return " ".join(unescape(re.sub(r"<[^>]*>", " ", m[1])).split()) if m else ""
+
+
+def editorial_schema():
+    archive = ROOT / "analisi.html"
+    if not archive.is_file():
+        return
+    routes = set(ARCHIVE_LINK.findall(archive.read_text(encoding="utf-8")))
+    resolved = {}
+    for filename in sorted(routes):
+        path = ROOT / filename
+        if not path.is_file():
+            print(f"SEO warning: archive entry points to missing dossier: {filename}")
+            continue
+        source = path.read_text(encoding="utf-8")
+        headline = plain_headline(source)
+        address = canonical_for(path, source)
+        if not headline or address != SITE + filename:
+            print(f"SEO warning: invalid dossier title or canonical: {filename}")
+            continue
+        resolved[filename] = (path, source, headline, address)
+
+    for filename, (path, source, headline, address) in resolved.items():
+        authors = set()
+        has_article = False
+
+        def update_article(match):
+            nonlocal has_article
+            try:
+                document = json.loads(match[1])
+            except (TypeError, ValueError):
+                print(f"SEO warning: invalid JSON-LD: {filename}")
+                return match[0]
+            changed = False
+            for node in seo_nodes(document):
+                if not seo_type(node, ARTICLE_TYPES):
+                    continue
+                has_article = True
+                authored = node.get("author")
+                bylines = authored if isinstance(authored,list) else [authored]
+                for person in bylines:
+                    if not isinstance(person,dict):
+                        continue
+                    name = person.get("name", "")
+                    if name in {"Emir Alili", "Emir Alili — Presidente MDP"} and seo_type(person, {"Person"}):
+                        person.update({"name":"Emir Alili", "@id":PERSON, "url":SITE+"chi-sono.html"})
+                        name = "Emir Alili"
+                    if name:
+                        authors.add(name)
+                node.setdefault("headline", headline)
+                node.setdefault("inLanguage", "it-IT")
+                node.setdefault("mainEntityOfPage", {"@type":"WebPage", "@id":address})
+                changed = True
+            return match[0].replace(match[1],seo_json(document),1) if changed else match[0]
+
+        updated = LD_BLOCK.sub(update_article,source)
+        if not has_article or not authors:
+            print(f"SEO warning: missing article schema or verifiable attribution: {filename}")
+            continue
+        author = escape(", ".join(sorted(authors)), quote=True)
+        existing = re.compile(r'<meta\b(?=[^>]*\bname=["\']author["\'])[^>]*>', re.I)
+        if existing.search(updated):
+            updated = existing.sub(lambda _:f'<meta name="author" content="{author}">', updated, count=1)
+        else:
+            updated = re.sub(r'</head\s*>', lambda m:f'<meta name="author" content="{author}">'+m[0], updated,count=1,flags=re.I)
+        if "BreadcrumbList" not in re.sub(r'<!-- SEO-BREADCRUMB:START -->.*?<!-- SEO-BREADCRUMB:END -->', "", updated, flags=re.S):
+            updated = marked_schema(updated, "BREADCRUMB", breadcrumb(address, headline, dossier=True))
+        for group in RELATED_PATHS:
+            if filename not in group:
+                continue
+            updated = re.sub(r"<!-- SEO-RELATED:START -->.*?<!-- SEO-RELATED:END -->", "", updated, flags=re.S)
+            def add_related(match):
+                nav = match[0]
+                links = "".join(f'<a href="/{route}">{escape(resolved[route][2])}</a>' for route in group
+                                if route != filename and route in resolved and f'href="/{route}"' not in updated
+                                and f'href="{route}"' not in updated)
+                if links:
+                    nav = re.sub(r'</div>\s*</nav>$', lambda m:'<!-- SEO-RELATED:START -->'+links+'<!-- SEO-RELATED:END -->'+m[0], nav)
+                return nav
+            updated = re.sub(r'<nav class="topic-context"[^>]*>.*?</nav>', add_related, updated, count=1, flags=re.S)
+        if updated != source:
+            path.write_text(updated,encoding="utf-8")
+
+    labels = {"chi-sono.html":"Biografia", "editoria.html":"Libri di Emir Alili", "geopolitica.html":"Dossier geopolitici", "analisi.html":"Archivio dei dossier"}
+    for filename, label in labels.items():
+        path = ROOT / filename
+        if not path.is_file():
+            continue
+        source = path.read_text(encoding="utf-8")
+        address = SITE + filename
+        updated = marked_schema(source,"BREADCRUMB",breadcrumb(address,label))
+        if filename=="editoria.html":
+            existing_books = []
+            book_markup = list(re.finditer(r'(<article class="book"(?: id="[^"]+")?>)(.*?)</article>', updated, re.S))
+            for tag in reversed(book_markup):
+                match = next((b for b in BOOKS if f'/assets/personale-v1/{b[2]}"' in tag[2]), None)
+                if match is None:
+                    print("SEO warning: new book not yet matched to bibliographic record")
+                    continue
+                existing_books.insert(0, match)
+                updated = updated[:tag.start()]+f'<article class="book" id="{match[0]}">'+updated[tag.end(1):]
+            nodes=[]
+            for pos,(anchor,title,cover,product) in enumerate(existing_books,1):
+                nodes.append({"@type":"ListItem","position":pos,"item":{
+                    "@type":"Book","@id":address+"#"+anchor,"name":title,"url":address+"#"+anchor,
+                    "inLanguage":"it-IT","author":{"@type":"Person","@id":PERSON,"name":"Emir Alili","url":SITE+"chi-sono.html"},
+                    "image":SITE+"assets/personale-v1/"+cover,"sameAs":product}})
+            updated = marked_schema(updated,"BOOKS",{
+                "@context":"https://schema.org","@type":"CollectionPage","@id":address+"#catalogo",
+                "url":address,"name":label,"inLanguage":"it-IT",
+                "mainEntity":{"@type":"ItemList","itemListElement":nodes}})
+        if updated != source:
+            path.write_text(updated,encoding="utf-8")
+    print(f"Editorial SEO: checked {len(resolved)} archived dossier canonicals, authors and breadcrumbs")
+
+
 def main():
     apply_editorial_theme()
     move_photo_captions()
+    editorial_schema()
     changed=[]
     for filename,directive in NOINDEX.items():
         if set_noindex(filename,directive): changed.append(filename)

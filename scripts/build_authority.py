@@ -144,7 +144,9 @@ def normalize_jsonld(s, topics):
         if not targets:
             return m.group(0)
         for obj in targets:
-            obj["author"]=AUTHOR
+            current_author = obj.get("author")
+            if isinstance(current_author, dict) and current_author.get("@type") == "Person" and current_author.get("name") == "Emir Alili":
+                obj["author"] = dict(current_author) | AUTHOR
             pub=obj.get("publisher")
             if not isinstance(pub,dict):
                 pub={}
@@ -157,13 +159,15 @@ def normalize_jsonld(s, topics):
 
 def enhance_article(item):
     s=item["html"]
-    s=re.sub(r'<meta name="author" content="[^"]*">','<meta name="author" content="Emir Alili">',s,flags=re.I)
     s=normalize_jsonld(s,item["topics"])
+    authored = archive_article(s).get("author")
+    personal_byline = isinstance(authored, dict) and authored.get("@type") == "Person" and authored.get("name") in {"Emir Alili", "Emir Alili — Presidente MDP"}
     if 'href="/authority.css' not in s and 'href="authority.css' not in s:
         s=s.replace('</head>','<link rel="stylesheet" href="/authority.css?v=1"></head>',1)
     s=re.sub(r'<nav class="topic-context".*?</nav>','',s,flags=re.S)
-    s=re.sub(r'<aside class="author-entity-box".*?</aside>','',s,flags=re.S)
-    s=s.replace('</article>',topic_box(item["topics"])+AUTHOR_BOX+'</article>',1)
+    if personal_byline:
+        s=re.sub(r'<aside class="author-entity-box".*?</aside>','',s,flags=re.S)
+    s=s.replace('</article>',topic_box(item["topics"])+(AUTHOR_BOX if personal_byline else "")+'</article>',1)
     if 'src="/menu.js' not in s and 'src="menu.js' not in s:
         s=s.replace('</body>','<script src="/menu.js?v=2"></script></body>',1)
     item["path"].write_text(s,encoding="utf-8")
@@ -295,7 +299,12 @@ def fill_home_vetrina(markup, archive):
         slide = re.sub(r'(<a class="vetrina-card" href=")[^"]+', lambda m:m[1]+"/"+route, slide, count=1)
         slide = re.sub(r'<time class="vetrina-meta".*?</time>', lambda _:f'<time class="vetrina-meta" datetime="{html.escape(iso)}">{html.escape(date_label)}</time>', slide, count=1, flags=re.S)
         slide = re.sub(r'<h2>.*?</h2>', lambda _:f'<h2>{html.escape(title)}</h2>', slide, count=1, flags=re.S)
+        thumb = "assets/seo-thumbs/" + Path(route).stem + ".webp"
+        if (ROOT / thumb).is_file():
+            image = "/" + thumb
         slide = re.sub(r'(<img src=")[^"]+', lambda m:m[1]+html.escape(image,quote=True), slide, count=1)
+        slide = re.sub(r' fetchpriority="[^"]+"', "", slide)
+        slide = slide.replace("<img ", '<img fetchpriority="' + ("high" if i == 0 else "low") + '" ', 1)
         slides.append(slide)
     return markup[:track.start(1)] + "".join(slides) + markup[track.end(1):]
 
