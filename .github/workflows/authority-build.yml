@@ -11,7 +11,13 @@ on:
       - 'scripts/seo_hygiene.py'
       - 'authority.css'
       - 'menu.js'
+  schedule:
+    - cron: '17 */2 * * *'
   workflow_dispatch:
+
+concurrency:
+  group: emiralili-authority-build
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -24,8 +30,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 2
       - name: Normalize ambiguous short terms
+        if: github.event_name != 'schedule'
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -36,11 +44,17 @@ jobs:
           p.write_text(s,encoding='utf-8')
           PY
       - name: Build entity SEO and topic hubs
+        if: github.event_name != 'schedule'
         run: python scripts/build_authority.py
       - name: Normalize site-wide navigation
+        if: github.event_name != 'schedule'
         run: python scripts/normalize_navigation.py
       - name: Apply technical SEO hygiene
+        if: github.event_name != 'schedule'
         run: python scripts/seo_hygiene.py
+      - name: Expire old news sitemap entries
+        if: github.event_name == 'schedule'
+        run: python scripts/seo_hygiene.py --news-only
       - name: Commit generated authority structure
         run: |
           if git diff --quiet; then
@@ -49,6 +63,6 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add scripts/build_authority.py '*.html' sitemap.xml
+          git add scripts/build_authority.py '*.html' sitemap.xml news-sitemap.xml
           git commit -m 'Build authority structure, navigation and SEO hygiene'
           git push

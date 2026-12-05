@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import re, json
+import re, json, sys
+from datetime import datetime, timedelta, timezone
+from xml.etree import ElementTree as ET
+from zoneinfo import ZoneInfo
 from html import escape, unescape
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,11 +56,18 @@ def canonical_for(path, source):
     return f"https://emiralili.it/{path.name}"
 
 def lastmod_for(source):
+    explicit = re.search(r'<meta name="sitemap-lastmod" content="(\d{4}-\d{2}-\d{2})"', source, re.I)
+    known = ""
     for key in ("dateModified", "datePublished"):
-        m = re.search(rf'["\']{key}["\']\s*:\s*["\'](\d{{4}}-\d{{2}}-\d{{2}})', source)
-        if m: return m.group(1)
-    m = re.search(r'<time[^>]+datetime=["\'](\d{4}-\d{2}-\d{2})', source, re.I)
-    return m.group(1) if m else TODAY
+        m = re.search(rf'["\']{key}["\']\s*:\s*["\'](\d{{4}}-\d{{2}}-\d{{2}})', source, re.I)
+        if m:
+            known = m.group(1)
+            break
+    if not known:
+        m = re.search(r'<time[^>]+datetime=["\'](\d{4}-\d{2}-\d{2})', source, re.I)
+        known = m.group(1) if m else TODAY
+    return max(known, explicit[1]) if explicit else known
+
 
 def priority_for(name):
     if name == "index.html": return "1.0"
@@ -363,6 +373,68 @@ def editorial_schema():
     print(f"Editorial SEO: checked {len(resolved)} archived dossier canonicals, authors and breadcrumbs")
 
 
+def rebuild_news_sitemap(now=None):
+    """Emit only canonical NewsArticle records first published in the past 48 hours."""
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        raise ValueError("News sitemap clock must have a timezone")
+    cutoff = now - timedelta(hours=48)
+    sm_ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    news_ns = "http://www.google.com/schemas/sitemap-news/0.9"
+    news = lambda name: f"{{{news_ns}}}{name}"
+    sm = lambda name: f"{{{sm_ns}}}{name}"
+    ET.register_namespace("", sm_ns)
+    ET.register_namespace("news", news_ns)
+    target = ROOT / "news-sitemap.xml"
+    main_sitemap = ET.parse(ROOT / "sitemap.xml")
+    public_urls = {tag.text for tag in main_sitemap.findall(f".//{sm('loc')}")}
+    archive = (ROOT / "analisi.html").read_text(encoding="utf-8")
+    records = []
+    for route in sorted(set(ARCHIVE_LINK.findall(archive))):
+        path = ROOT / route
+        if not path.is_file():
+            continue
+        address = SITE + route
+        if address not in public_urls:
+            continue
+        source = path.read_text(encoding="utf-8")
+        nodes = []
+        for match in LD_BLOCK.finditer(source):
+            try:
+                nodes.extend(seo_nodes(json.loads(match[1])))
+            except (TypeError, ValueError):
+                continue
+        document = next((node for node in nodes if seo_type(node, {"NewsArticle", "AnalysisNewsArticle"})), {})
+        date_string = document.get("datePublished", "")
+        headline = plain_headline(source)
+        if not isinstance(date_string, str) or not headline:
+            continue
+        try:
+            published = datetime.fromisoformat(date_string)
+        except ValueError:
+            continue
+        if published.tzinfo is None:
+            published = published.replace(tzinfo=ZoneInfo("Europe/Rome"))
+        if not cutoff < published <= now:
+            continue
+        records.append((published, address, date_string, headline))
+    root = ET.Element(sm("urlset"))
+    for _, address, date_string, headline in sorted(records, reverse=True)[:1000]:
+        item = ET.SubElement(root, sm("url"))
+        ET.SubElement(item, sm("loc")).text = address
+        detail = ET.SubElement(item, news("news"))
+        publisher = ET.SubElement(detail, news("publication"))
+        ET.SubElement(publisher, news("name")).text = "Emir Alili"
+        ET.SubElement(publisher, news("language")).text = "it"
+        ET.SubElement(detail, news("publication_date")).text = date_string
+        ET.SubElement(detail, news("title")).text = headline
+    ET.indent(root, space="  ")
+    content = ET.tostring(root, encoding="utf-8", xml_declaration=True) + b"\n"
+    if not target.is_file() or target.read_bytes() != content:
+        target.write_bytes(content)
+    print(f"News sitemap: {len(records)} current articles")
+
+
 def main():
     apply_editorial_theme()
     move_photo_captions()
@@ -374,5 +446,12 @@ def main():
     print('SEO hygiene: noindex updated:', ', '.join(changed) if changed else 'none')
     print('SEO hygiene: sitemap URLs:', count)
     print('SEO hygiene: sitemap rebuilt:', sitemap_changed)
+    rebuild_news_sitemap()
 
-if __name__ == '__main__': main()
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--news-only"]:
+        rebuild_news_sitemap()
+    elif not sys.argv[1:]:
+        main()
+    else:
+        raise SystemExit("usage: seo_hygiene.py [--news-only]")
