@@ -302,7 +302,7 @@ def fill_home_vetrina(markup, archive):
         thumb = "assets/seo-thumbs/" + Path(route).stem + ".webp"
         if (ROOT / thumb).is_file():
             image = "/" + thumb
-        slide = re.sub(r'(<img src=")[^"]+', lambda m:m[1]+html.escape(image,quote=True), slide, count=1)
+        slide = re.sub(r'(<img\b[^>]*?\ssrc=")[^"]+', lambda m:m[1]+html.escape(image,quote=True), slide, count=1)
         slide = re.sub(r' fetchpriority="[^"]+"', "", slide)
         slide = slide.replace("<img ", '<img fetchpriority="' + ("high" if i == 0 else "low") + '" ', 1)
         slides.append(slide)
