@@ -1,0 +1,66 @@
+.ea-imp .imp-hero{grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:clamp(34px,6.5vw,84px)}
+.ea-imp .imp-hero h1{font-size:clamp(42px,6.35vw,83px);letter-spacing:-.047em}
+.ea-imp .bio-deck{font-size:clamp(19px,2.4vw,32px)}
+.imp-training img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#e6e1d7}
+.imp-companies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--b-rule);border-bottom:1px solid var(--b-rule)}
+.imp-company{display:grid;grid-template-columns:126px minmax(0,1fr);align-content:start;align-items:center;gap:14px 19px;padding:20px 26px 15px 0}
+.imp-company+.imp-company{border-left:1px solid var(--b-rule);padding:20px 0 15px 26px}
+.imp-company-mark{min-height:77px;display:grid;place-items:center;background:#fff}
+.imp-company-mark img{display:block;width:100%;max-width:110px;height:63px;object-fit:contain}
+.ea-imp .imp-service{font-weight:700;font-size:.81rem;margin-top:3px;color:var(--b-rust)}
+.imp-company>p,.imp-company>a{grid-column:1/-1}
+.imp-company>a{margin-top:-2px;justify-self:start}
+.ea-imp #percorso-manageriale .bio-row{grid-template-columns:minmax(125px,.7fr) minmax(0,1.3fr)}
+.imp-method-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;border-top:1px solid var(--b-rule)}
+.imp-method-list li{padding-top:16px}
+.imp-method-list p{margin-top:7px;line-height:1.55}
+@media(max-width:720px){
+ .imp-companies,.imp-method-list{grid-template-columns:1fr}
+ .imp-company{padding:16px 0 12px}
+ .imp-company+.imp-company{border-left:0;border-top:1px solid var(--b-rule);padding:16px 0 12px}
+ .imp-method-list{gap:0}
+ .imp-method-list li+li{border-top:1px solid var(--b-rule)}
+ .imp-method-list li{padding:13px 0}
+}
+@media(max-width:600px){
+ .ea-imp .imp-hero{grid-template-columns:1fr;gap:19px}
+ .ea-imp .imp-hero h1{font-size:clamp(38px,11vw,62px)}
+ .ea-imp .imp-hero .bio-deck{max-width:none}
+ .ea-imp #percorso-manageriale .bio-row{grid-template-columns:minmax(0,1fr)}
+ .imp-company{grid-template-columns:103px minmax(0,1fr);gap:9px 14px}
+ .imp-company-mark{min-height:65px}
+ .imp-company-mark img{max-width:90px;height:52px}
+}
+
+/* Photographs are placed beside the part of the story they illustrate. */
+.imp-story-layout,.imp-companies-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(24px,4vw,55px);align-items:start}
+.imp-photo{margin:0;min-width:0}
+.imp-photo img{width:100%;height:auto;display:block;background:#e6e1d7}
+.imp-photo figcaption{max-width:none;padding-top:7px}
+.imp-career-photo{padding-top:1px}
+.imp-office-photo{padding-top:1px}
+@media(min-width:861px){
+ .imp-companies-layout .imp-company{grid-template-columns:minmax(0,1fr);gap:8px}
+ .imp-companies-layout .imp-company-mark{width:110px}
+}
+@media(max-width:860px){
+ .imp-story-layout,.imp-companies-layout{grid-template-columns:minmax(0,1fr);gap:22px}
+ .imp-photo{width:min(100%,560px)}
+}
+
+/* Chapter rhythm: the same ivory, navy and editorial rules as the home page. */
+.ea-imp .imp-hero{padding-block:clamp(35px,5.5vw,76px)}
+.ea-imp .imp-band{padding-block:clamp(34px,5.4vw,70px)}
+.ea-imp .imp-band--story{background:#f0ece1}
+.ea-imp .imp-band--story .bio-section-head,.ea-imp .imp-band--values .bio-section-head{border-top:2px solid var(--b-blue);padding-top:15px}
+.ea-imp .imp-band--companies{background:var(--b-blue);color:var(--b-paper);--b-rule:#faf7ef60}
+.ea-imp .imp-band--companies :is(h2,h3,.bio-block-link){color:var(--b-paper)}
+.ea-imp .imp-band--companies :is(.bio-kicker,.imp-service,.imp-photo figcaption){color:#e4dccb}
+.ea-imp .imp-band--companies .imp-company a:focus-visible{outline-color:var(--b-paper)}
+.ea-imp .imp-band--companies .imp-company-mark{background:var(--b-paper);padding:4px 8px}
+.ea-imp .imp-band--companies .imp-companies,.ea-imp .imp-band--values .imp-method-list{border-top-width:2px}
+.ea-imp .imp-band--values{background:var(--b-paper)}
+.ea-imp .imp-method-list li{min-width:0}
+@media(min-width:721px){
+ .ea-imp .imp-method-list li+li{border-left:1px solid var(--b-rule);padding-left:22px}
+}
