@@ -1,14 +1,2 @@
 <?xml version='1.0' encoding='utf-8'?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
-  <url>
-    <loc>https://emiralili.it/gaza-quarto-inverno-senza-casa-2026.html</loc>
-    <news:news>
-      <news:publication>
-        <news:name>Emir Alili</news:name>
-        <news:language>it</news:language>
-      </news:publication>
-      <news:publication_date>2026-12-16T19:44:00+01:00</news:publication_date>
-      <news:title>Gaza, il quarto inverno senza casa: allagamenti e crisi umanitaria</news:title>
-    </news:news>
-  </url>
-</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" />
