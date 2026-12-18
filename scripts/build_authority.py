@@ -321,7 +321,22 @@ def update_geo_latest():
     geo, archive = ROOT / "geopolitica.html", ROOT / "analisi.html"
     if not (geo.is_file() and archive.is_file()):
         return
-    candidates = archive_candidates(archive.read_text(encoding="utf-8"))
+    archive_html = archive.read_text(encoding="utf-8")
+    # Keep the most recent record if the archive contains duplicate article links.
+    unique = {}
+    for entry in ARCHIVE_ENTRIES.finditer(archive_html):
+        route = entry[1].lstrip("/")
+        stamp = extract(r'<time datetime="([^"]+)"', entry[2])
+        try:
+            when = datetime.fromisoformat(stamp)
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        if route not in unique or when > unique[route][0]:
+            unique[route] = (when, entry[0])
+    archive_html = "\n".join(record for _, record in unique.values())
+    candidates = archive_candidates(archive_html)
     if len(candidates) < 3:
         return
     markup = geo.read_text(encoding="utf-8")
@@ -335,6 +350,29 @@ def update_geo_latest():
         label = f"{day.day} {months[day.month - 1]} {day.year}"
         cards.append(f'<article class="geo-card"><a href="/{route}"><img src="{html.escape(image,quote=True)}" alt="" width="360" height="210" loading="lazy" decoding="async"><div><time datetime="{html.escape(iso,quote=True)}">{label}</time><h3>{html.escape(title)}</h3><span class="geo-card-link" aria-hidden="true">Leggi il dossier →</span></div></a></article>')
     updated = markup[:shelf.start(1)] + "\n  " + "\n  ".join(cards) + markup[shelf.end(1):]
+    # Keep the unified archive crawlable and current using the same entries as the homepage.
+    # The legacy URL retains the source rows for publication tools, but redirects readers.
+    grid = re.search(r'(<ol class="geo-results" id="geo-results">).*?(</ol>)', updated, re.S)
+    if grid:
+        metadata = {}
+        for match in ARCHIVE_ENTRIES.finditer(archive_html):
+            route = match[1].lstrip("/")
+            head = match[0].split(">", 1)[0]
+            term = extract(r'\bdata-search="([^"]*)"', head)
+            section = extract(r'\bdata-area="([^"]*)"', head)
+            excerpt = extract(r'<div class="entry-copy">.*?<p>(.*?)</p>', match[2])
+            excerpt = re.sub(r"<[^>]+>", "", excerpt)
+            metadata.setdefault(route, (section, " ".join((term, excerpt)).strip()))
+        tiles = []
+        for _, route, iso, _, title, image in candidates:
+            section, keywords = metadata.get(route, ("", ""))
+            e = html.escape
+            tiles.append(
+                f'<li data-area="{e(section,quote=True)}" data-search="{e(keywords,quote=True)}" data-published="{e(iso,quote=True)}">'
+                f'<a href="/{route}"><img src="{e(image,quote=True)}" width="104" height="70" alt="" loading="lazy" decoding="async">'
+                f'<span>{e(title)}</span></a></li>'
+            )
+        updated = updated[:grid.end(1)] + "\n" + "\n".join(tiles) + "\n" + updated[grid.start(2):]
     if updated != markup:
         geo.write_text(updated, encoding="utf-8")
 
