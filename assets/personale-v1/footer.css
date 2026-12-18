@@ -1,8 +1,8 @@
 /* Fondopagina ripreso dalla home editoriale; isolato dagli stili delle singole pagine. */
-@font-face{font-family:EA Footer Inter;src:url(/assets/home-editoriale/inter.woff) format("woff");font-weight:400;font-display:swap}
-@font-face{font-family:EA Footer Inter;src:url(/assets/home-editoriale/inter-bold.woff) format("woff");font-weight:700;font-display:swap}
-@font-face{font-family:EA Footer Playfair;src:url(/assets/home-editoriale/playfair-bold.woff) format("woff");font-weight:700;font-display:swap}
-body footer.ea-shared-footer{display:block;width:100%;max-width:none;margin:0;padding:0;border:0;background:#183d5a;color:#faf7ef;font:400 16px/1.55 "EA Footer Inter",Arial,sans-serif;text-align:start}
+@font-face{font-family:"EA Footer Inter";src:url(../home-editoriale/inter.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"EA Footer Inter";src:url(../home-editoriale/inter-bold.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"EA Footer Playfair";src:url(../home-editoriale/playfair-bold.woff) format("woff");font-weight:700;font-display:swap}
+body footer.ea-shared-footer{display:block;width:100%;max-width:none;min-height:0;height:auto;margin:0;padding:0;border:0;background:#183d5a;color:#faf7ef;font:400 16px/1.55 "EA Footer Inter",Arial,sans-serif;text-align:start;letter-spacing:normal;text-transform:none}
 body footer.ea-shared-footer :is(div,h2,a,p,span){box-sizing:border-box}
 body footer.ea-shared-footer>.footer-inner{width:min(90%,1152px);max-width:none;margin:0 auto;padding:28px 0;display:flex;align-items:center;gap:18px 30px;flex-wrap:wrap}
 body footer.ea-shared-footer h2{color:inherit;font:700 33px/1.04 "EA Footer Playfair",Georgia,serif;margin:0;letter-spacing:normal;text-transform:none;padding:0;border:0}
