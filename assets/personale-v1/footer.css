@@ -1,0 +1,20 @@
+/* Fondopagina ripreso dalla home editoriale; isolato dagli stili delle singole pagine. */
+@font-face{font-family:EA Footer Inter;src:url(/assets/home-editoriale/inter.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:EA Footer Inter;src:url(/assets/home-editoriale/inter-bold.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:EA Footer Playfair;src:url(/assets/home-editoriale/playfair-bold.woff) format("woff");font-weight:700;font-display:swap}
+body footer.ea-shared-footer{display:block;width:100%;max-width:none;margin:0;padding:0;border:0;background:#183d5a;color:#faf7ef;font:400 16px/1.55 "EA Footer Inter",Arial,sans-serif;text-align:start}
+body footer.ea-shared-footer :is(div,h2,a,p,span){box-sizing:border-box}
+body footer.ea-shared-footer>.footer-inner{width:min(90%,1152px);max-width:none;margin:0 auto;padding:28px 0;display:flex;align-items:center;gap:18px 30px;flex-wrap:wrap}
+body footer.ea-shared-footer h2{color:inherit;font:700 33px/1.04 "EA Footer Playfair",Georgia,serif;margin:0;letter-spacing:normal;text-transform:none;padding:0;border:0}
+body footer.ea-shared-footer a{color:inherit;background:transparent;border:0;box-shadow:none;padding:0;letter-spacing:normal;text-transform:none;text-underline-offset:.2em}
+body footer.ea-shared-footer .arrow{display:inline-flex;align-items:center;gap:.55rem;min-height:42px;margin:0;font:700 .88rem/1.55 "EA Footer Inter",Arial,sans-serif;text-decoration:none}
+body footer.ea-shared-footer .footer-meta{margin:0 0 0 auto;display:flex;gap:.85rem 1rem;flex-wrap:wrap;align-items:center;font-size:.73rem}
+body footer.ea-shared-footer .footer-meta a{text-decoration:underline;font-weight:400}
+body footer.ea-shared-footer .footer-meta p{margin:0;width:auto;padding:0;border:0;font:inherit;color:inherit}
+body footer.ea-shared-footer a:hover{text-decoration:underline}
+body footer.ea-shared-footer a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:700px){body.site-edition:has(>.site-contact-bar)>footer.ea-shared-footer{padding-inline-end:max(56px,env(safe-area-inset-right,0px) + 56px)}}
+@media(max-width:620px){
+ body footer.ea-shared-footer>.footer-inner{width:calc(100% - 36px);gap:7px 20px;justify-content:space-between}
+ body footer.ea-shared-footer .footer-meta{margin-left:0;width:100%;border-top:1px solid #faf7ef55;padding-top:9px}
+}

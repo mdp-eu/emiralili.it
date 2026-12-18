@@ -8,6 +8,7 @@ on:
       - '.github/workflows/authority-build.yml'
       - 'scripts/build_authority.py'
       - 'scripts/normalize_navigation.py'
+      - 'scripts/normalize_footer.py'
       - 'scripts/seo_hygiene.py'
       - 'authority.css'
       - 'menu.js'
@@ -52,6 +53,9 @@ jobs:
       - name: Apply technical SEO hygiene
         if: github.event_name != 'schedule'
         run: python scripts/seo_hygiene.py
+      - name: Mirror the home footer on public pages
+        if: github.event_name != 'schedule'
+        run: python scripts/normalize_footer.py
       - name: Expire old news sitemap entries
         if: github.event_name == 'schedule'
         run: python scripts/seo_hygiene.py --news-only
