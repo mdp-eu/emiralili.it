@@ -11,7 +11,7 @@ LINKS = [
     ("Home", "/"), ("Chi sono", "/chi-sono.html"),
     ("Imprenditoria", "/imprenditoria.html"), ("Politica", "/politica.html"),
     ("Libri", "/editoria.html"), ("Geopolitica", "/geopolitica.html"),
-    ("Archivio dossier", "/analisi.html"), ("Sociale", "/sociale.html"),
+    ("Sociale", "/sociale.html"),
     ("Contatti", "/contatti.html"),
 ]
 HEADER_RE = re.compile(r'<header\b[^>]*>.*?</header>', re.I | re.S)
@@ -58,7 +58,7 @@ def header_html(path, source):
     name=path.name
     active="/" if name=="index.html" else "/"+name
     if active not in {url for _,url in LINKS}:
-        active="/analisi.html" if ('class="report' in source or 'class="topic' in source or 'class="hub' in source) else None
+        active="/geopolitica.html" if ('class="report' in source or 'class="topic' in source or 'class="hub' in source) else None
     links="".join(f'<a href="{url}"'+(' aria-current="page"' if url==active else '')+f'>{label}</a>' for label,url in LINKS)
     return ('<header class="ea-site-header"><div class="ea-menu-inner">'
       '<a class="ea-home-link" href="/" aria-label="Emir Alili, Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 21v-6h4v6"/></svg>Emir Alili</a>'
