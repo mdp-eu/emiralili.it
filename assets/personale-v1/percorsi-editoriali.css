@@ -1,0 +1,32 @@
+@font-face{font-family:Percorsi Inter;src:url(../home-editoriale/inter.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Percorsi Inter;src:url(../home-editoriale/inter-bold.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Percorsi Playfair;src:url(../home-editoriale/playfair-bold.woff) format("woff");font-weight:700;font-display:swap}
+
+body.authority-hub.geo-percorso{--pc-ink:#19242c;--pc-blue:#183d5a;--pc-cream:#faf7ef;--pc-sand:#f0ece1;--pc-rule:#cbc9bd;--pc-rust:#9d3023;--pc-muted:#53616a;--pc-sans:Percorsi Inter,Arial,sans-serif;--pc-serif:Percorsi Playfair,Georgia,serif;background:var(--pc-cream);color:var(--pc-ink)}
+.geo-percorso main{display:block;width:auto;max-width:none;padding:0;margin:0;font:400 1rem/1.58 var(--pc-sans);background:var(--pc-cream)}
+.geo-percorso main .geo-percorso-shell{width:min(90%,1152px);margin-inline:auto}
+.geo-percorso main .geo-percorso-hero{position:relative;background:var(--pc-blue);color:var(--pc-cream);padding-block:clamp(34px,6vw,78px)}
+.geo-percorso main .geo-percorso-hero h1{color:inherit;font:700 clamp(38px,6.6vw,77px)/1.02 var(--pc-serif);letter-spacing:-.043em;text-transform:none;margin:8px 0 15px}
+.geo-percorso .geo-percorso-hero p{max-width:67ch;margin:0 0 10px;color:inherit}
+.geo-percorso .geo-percorso-hero p.kicker,.geo-percorso .geo-percorso-library p.section-tag{font:700 .77rem/1.2 var(--pc-sans);letter-spacing:.11em;text-transform:uppercase}
+.geo-percorso .geo-percorso-hero p.kicker{color:#e4dccb}
+.geo-percorso .geo-percorso-links{display:flex;flex-wrap:wrap;gap:6px 19px;margin-top:12px}
+.geo-percorso .geo-percorso-links a{border:0;color:var(--pc-cream);font:700 .86rem/1.28 var(--pc-sans);text-decoration:underline;text-underline-offset:.2em;display:inline-flex;align-items:center;min-height:44px;text-transform:none;letter-spacing:0}
+.geo-percorso main .geo-percorso-library{background:var(--pc-sand);padding-block:clamp(31px,5vw,63px)}
+.geo-percorso .geo-percorso-library p.section-tag{color:var(--pc-rust);margin:0;padding:13px 0 0;border-top:2px solid var(--pc-blue)}
+.geo-percorso .geo-percorso-library h2{color:var(--pc-blue);font:700 clamp(29px,4.7vw,50px)/1.08 var(--pc-serif);letter-spacing:-.03em;text-transform:none;margin:7px 0 22px}
+.geo-percorso .geo-percorso-library .authority-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0;padding:0}
+.geo-percorso .geo-percorso-library .authority-card{display:grid;grid-template-columns:90px minmax(0,1fr);align-content:start;align-items:start;gap:5px 12px;min-width:0;padding:11px;background:#fffdf6;color:var(--pc-ink);border:1px solid var(--pc-rule);border-radius:0;text-decoration:none}
+.geo-percorso .geo-percorso-library .authority-card img{display:block;grid-column:1;grid-row:1/5;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;margin:0;background:#e8e4da}
+.geo-percorso .geo-percorso-library .authority-card>span{display:block;grid-column:2;padding:0;margin:0;color:var(--pc-rust);font:700 .67rem/1.15 var(--pc-sans);letter-spacing:.04em}
+.geo-percorso .geo-percorso-library .authority-card time{display:none}
+.geo-percorso .geo-percorso-library .authority-card h3{grid-column:2;color:var(--pc-blue);margin:0;padding:0;font:700 clamp(16px,1.52vw,22px)/1.15 var(--pc-serif);text-transform:none;letter-spacing:-.01em;overflow-wrap:anywhere}
+.geo-percorso .geo-percorso-library .authority-card p{grid-column:2;margin:0;padding:0;color:var(--pc-muted);font:400 .82rem/1.4 var(--pc-sans)}
+.geo-percorso .geo-percorso-library .authority-card b{grid-column:2;color:var(--pc-blue);font:700 .78rem/1.2 var(--pc-sans);text-transform:none;letter-spacing:0;margin:4px 0 0;padding:0}
+.geo-percorso .geo-percorso-library .authority-card:hover{border-color:var(--pc-blue)}
+.geo-percorso .geo-percorso-library .authority-card:hover h3{text-decoration:underline;text-underline-offset:.15em}
+.geo-percorso main a:focus-visible{outline:2px solid var(--pc-rust);outline-offset:3px}
+.geo-percorso .geo-percorso-hero a:focus-visible{outline-color:var(--pc-cream)}
+.geo-percorso.authority-hub main>.author-entity-box{box-sizing:border-box;width:min(90%,1152px);max-width:1152px;margin:clamp(32px,5vw,58px) auto;background:var(--pc-blue);color:var(--pc-cream)}
+@media(max-width:1020px){.geo-percorso .geo-percorso-library .authority-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:595px){.geo-percorso .geo-percorso-library .authority-grid{grid-template-columns:minmax(0,1fr)}.geo-percorso main .geo-percorso-shell,.geo-percorso.authority-hub main>.author-entity-box{width:calc(100% - 36px)}.geo-percorso .geo-percorso-library .authority-card{grid-template-columns:78px minmax(0,1fr)}}
