@@ -73,7 +73,9 @@ def transform(path, source):
     source=STYLE_RE.sub("",source)
     source=NOSCRIPT_RE.sub("",source)
     source=SCRIPT_RE.sub("",source)
-    source=re.sub(r'</head>',lambda _:CSS+NOSCRIPT+'</head>',source,count=1,flags=re.I)
+    ritmo = '<script defer src="/assets/personale-v1/ritmo.js?v=20261219"></script>'
+    source=source.replace(ritmo,'')
+    source=re.sub(r'</head>',lambda _:CSS+NOSCRIPT+ritmo+'</head>',source,count=1,flags=re.I)
     source=re.sub(r'</body>',lambda _:JS+'</body>',source,count=1,flags=re.I)
     return source
 
