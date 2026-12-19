@@ -85,3 +85,10 @@ async function search(){
 }
 f.hidden=false;f.addEventListener('submit',e=>{e.preventDefault();search()});inp.addEventListener('input',search);
 })();
+
+;(() => {
+  if (document.querySelector('script[src^="/assets/personale-v1/ritmo.js"]')) return;
+  const node=document.createElement('script');
+  node.src='/assets/personale-v1/ritmo.js?v=20261219';
+  document.head.appendChild(node);
+})();
