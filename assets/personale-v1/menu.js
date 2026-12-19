@@ -25,3 +25,10 @@
   });
   window.addEventListener('pageshow', () => { menu.open = false; });
 })();
+
+;(() => {
+  if (document.querySelector('script[src^="/assets/personale-v1/ritmo.js"]')) return;
+  const node=document.createElement('script');
+  node.src='/assets/personale-v1/ritmo.js?v=20261219';
+  document.head.appendChild(node);
+})();

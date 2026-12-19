@@ -1,0 +1,54 @@
+/* Editorial rhythm. Header, footer, library search and dossier text are deliberately out of scope. */
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+body:has(main.ea-bio) main.ea-bio>.bio-focus,
+body:has(main.ea-pol) main.ea-pol>.pol-band,
+main .geo-percorso-library,main .geo-latest,main .geo-method{padding-block:8vh}
+.ea-bio:not(.ea-imp) .bio-hero{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,4vw,60px)}
+.ea-bio:not(.ea-imp) .bio-journey-grid{column-gap:clamp(20px,3vw,48px)}
+.ea-pol .pol-chapter{column-gap:clamp(20px,3vw,48px)}
+/* Full-width, two columns as in the approved prototype, using the existing site palette. */
+#ritmo-imprenditoria{--ri-ink:#172e3e;--ri-blue:#132e43;--ri-paper:#fbf8f2;--ri-ivory:#f7f5ef;--ri-sand:#eadfce;color:var(--ri-ink);background:var(--ri-paper);width:100%;max-width:none;margin:0;padding:0}
+#ritmo-imprenditoria .ri-wrap{width:min(1280px,100% - 20px);margin-inline:auto}
+#ritmo-imprenditoria .ri-hero{min-height:73vh;background:var(--ri-blue);color:#fff7e8;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#ritmo-imprenditoria .ri-hero-copy{align-self:center;padding:6vw}
+#ritmo-imprenditoria .ri-hero h1{font-size:clamp(2.85rem,5.6vw,6.1rem);line-height:1.04;letter-spacing:-.05em;margin:.12em 0 .32em;color:inherit}
+#ritmo-imprenditoria .ri-hero .bio-kicker,#ritmo-imprenditoria .ri-dark :is(.bio-kicker,h2,h3){color:#f2d5a8}
+#ritmo-imprenditoria .ri-hero .bio-deck{font-size:clamp(1rem,1.4vw,1.25rem);color:#fff7e8}
+#ritmo-imprenditoria .ri-hero .bio-intro{font-size:1.05rem;color:#fff7e8;max-width:45ch}
+#ritmo-imprenditoria .ri-hero .bio-scroll{color:#fff7e8;border:1px solid #e6c3999e;border-radius:4px;padding:.55rem .95rem;text-decoration:none}
+#ritmo-imprenditoria .ri-hero figure{position:relative;min-width:0;margin:0;background:#163246}
+#ritmo-imprenditoria .ri-hero figure img{position:absolute;height:100%;width:100%;display:block;object-fit:cover;object-position:center 42%;border-radius:0}
+#ritmo-imprenditoria .ri-toc{background:#f9f4e9;border-block:1px solid #ddcfba}
+#ritmo-imprenditoria .ri-toc>.ri-wrap{display:flex;flex-wrap:wrap;gap:0 24px;padding:8px 10px}
+#ritmo-imprenditoria .ri-toc a{min-height:44px;display:inline-flex;align-items:center;font-weight:650;font-size:.92rem;color:var(--ri-ink)}
+#ritmo-imprenditoria .ri-band{padding-block:8vh}
+#ritmo-imprenditoria .ri-sand{background:var(--ri-sand)}
+#ritmo-imprenditoria .ri-values{background:var(--ri-ivory)}
+#ritmo-imprenditoria .ri-dark{background:var(--ri-blue);color:#fff7e8}
+#ritmo-imprenditoria .ri-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+#ritmo-imprenditoria .ri-split>figure{margin:0;padding-inline:10px;min-width:0}
+#ritmo-imprenditoria .ri-split>figure img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+#ritmo-imprenditoria .ri-copy{min-width:0;padding-inline:3vw}
+#ritmo-imprenditoria .ri-copy .bio-row{display:block;padding:18px 0}
+#ritmo-imprenditoria .ri-copy h2{color:inherit;font-size:clamp(2.1rem,4.35vw,4.65rem);letter-spacing:-.04em;line-height:1.06;margin:0 0 20px}
+#ritmo-imprenditoria .ri-reverse>figure{grid-area:1/2}
+#ritmo-imprenditoria .ri-reverse>.ri-copy{grid-area:1/1}
+#ritmo-imprenditoria .imp-method-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border:0;margin-block:1rem 0}
+#ritmo-imprenditoria .imp-method-list li{background:#fff;border:0;padding:24px;min-height:170px}
+#ritmo-imprenditoria .ri-band>.ri-wrap:not(.ri-split){padding-inline:10px}
+#ritmo-imprenditoria .ri-actions.imp-companies{display:grid;grid-template-columns:1fr 1fr;gap:20px;border:0}
+#ritmo-imprenditoria .ri-actions .imp-company{background:var(--ri-paper);border:0;border-top:3px solid #a4774d;padding:22px;gap:12px}
+#ritmo-imprenditoria .ri-actions .imp-company-mark{width:min(110px,100%)}
+#ritmo-imprenditoria .ri-dark p{color:inherit}
+@media(max-width:767px){
+ .ea-bio:not(.ea-imp) .bio-hero{grid-template-columns:minmax(0,1fr)}
+ #ritmo-imprenditoria .ri-hero,#ritmo-imprenditoria .ri-split,#ritmo-imprenditoria .imp-method-list,#ritmo-imprenditoria .ri-actions.imp-companies{grid-template-columns:minmax(0,1fr)}
+ #ritmo-imprenditoria .ri-hero{min-height:0}
+ #ritmo-imprenditoria .ri-hero-copy{padding:10vh 6vw}
+ #ritmo-imprenditoria .ri-hero figure{aspect-ratio:4/2.65}
+ #ritmo-imprenditoria .ri-split>.ri-copy{grid-area:1/1;padding-inline:6vw}
+ #ritmo-imprenditoria .ri-split>figure{grid-area:2/1;margin-top:24px}
+ #ritmo-imprenditoria .imp-method-list li{min-height:0}
+ #ritmo-imprenditoria .ri-actions .imp-company{grid-template-columns:1fr}
+}
